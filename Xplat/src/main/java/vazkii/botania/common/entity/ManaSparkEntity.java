@@ -164,6 +164,15 @@ public class ManaSparkEntity extends SparkBaseEntity implements ManaSpark {
 					ManaItem manaItem = e.getKey();
 					int cost = e.getValue();
 					int manaToPut = Math.min(receiver.getCurrentMana(), cost);
+
+					BotaniaAPI.LOGGER.debug("[DISPERSIVE TRANSFER] Tick={} From=[{},{},{} upgrade={}] To=[Player={} at {},{},{}] Amount={} SparkCurrentMana={}",
+						level().getGameTime(),
+						(int) getX(), (int) getY(), (int) getZ(), getUpgrade(),
+						player.getName().getString(),
+						(int) player.getX(), (int) player.getY(), (int) player.getZ(),
+						manaToPut,
+						receiver.getCurrentMana());
+
 					manaItem.addMana(manaToPut);
 					receiver.receiveMana(-manaToPut);
 					particlesTowards(player);
@@ -208,6 +217,14 @@ public class ManaSparkEntity extends SparkBaseEntity implements ManaSpark {
 					int spend = Math.min(attached.getAvailableSpaceForMana(), (manaTotal - manaSpent) / (count + 1));
 
 					if (spend > 0) {
+						BotaniaAPI.LOGGER.debug("[OUTGOING TRANSFER] Tick={} From=[{},{},{} upgrade={}] To=[{},{},{} upgrade={}] Amount={} SenderCurrentMana={} ReceiverSpace={}",
+							level().getGameTime(),
+							(int) getX(), (int) getY(), (int) getZ(), getUpgrade(),
+							(int) spark.entity().getX(), (int) spark.entity().getY(), (int) spark.entity().getZ(), spark.getUpgrade(),
+							spend,
+							receiver.getCurrentMana(),
+							attached.getAvailableSpaceForMana());
+
 						attachedReceiver.receiveMana(spend);
 						manaSpent += spend;
 						spark.checkReceiverFull();
@@ -241,6 +258,16 @@ public class ManaSparkEntity extends SparkBaseEntity implements ManaSpark {
 
 					int gained = Math.min(attachedReceiver.getCurrentMana(), (manaNeeded - manaRecieved) / (count + 1));
 					if (gained > 0) {
+						BotaniaAPI.LOGGER.debug("[INBOUND TRANSFER] Tick={} From=[{},{},{} upgrade={}] To=[{},{},{} upgrade={}] Amount={} SenderCurrentMana={} ReceiverSpace={} ManaNeeded={} ManaReceived={}",
+							level().getGameTime(),
+							(int) spark.entity().getX(), (int) spark.entity().getY(), (int) spark.entity().getZ(), spark.getUpgrade(),
+							(int) getX(), (int) getY(), (int) getZ(), getUpgrade(),
+							gained,
+							attachedReceiver.getCurrentMana(),
+							tile.getAvailableSpaceForMana(),
+							manaNeeded,
+							manaRecieved);
+
 						attachedReceiver.receiveMana(-gained);
 						manaRecieved += gained;
 
